@@ -15,3 +15,9 @@ variable "website_source_dir" {
   type        = string
   default     = "./website"
 }
+
+variable "enable_cloudfront" {
+  description = "Whether to create the CloudFront distribution and keep the S3 bucket private."
+  type        = bool
+  default     = false
+}
