@@ -21,20 +21,20 @@ A production-ready Terraform configuration for hosting static websites on AWS us
 
 ## Overview
 
-This Terraform module creates a secure, scalable, and cost-effective static website hosting infrastructure on AWS. It combines S3 for storage, CloudFront for global content delivery, and OAC for secure origin access—all configured with industry best practices.
+This Terraform module creates static website hosting infrastructure on AWS. By default it uses S3 website hosting so it can be deployed while CloudFront account verification is pending. CloudFront and Origin Access Control (OAC) can be enabled after verification.
 
 ### What Gets Deployed
 
-- **S3 Bucket**: Private bucket for storing static website files
-- **CloudFront Distribution**: CDN for fast content delivery with HTTPS
-- **Origin Access Control (OAC)**: Secure access from CloudFront to S3
-- **Public Access Block**: Ensures S3 bucket remains private
-- **S3 Bucket Policy**: Restricts access to CloudFront only
+- **S3 Bucket**: Stores static website files
+- **S3 Website Hosting**: Enabled by default for temporary direct hosting
+- **CloudFront Distribution**: Optional CDN for fast content delivery with HTTPS
+- **Origin Access Control (OAC)**: Secures S3 access when CloudFront is enabled
 
 ## Architecture
 
 ```
-Users → CloudFront (Public) → OAC (Authentication) → S3 Bucket (Private)
+Default: Users → S3 Website (Public)
+Optional: Users → CloudFront (Public) → OAC (Authentication) → S3 Bucket (Private)
 ```
 
 ## Prerequisites
@@ -62,6 +62,7 @@ S3WebHosting/
 
 - `bucket_prefix`: Prefix for S3 bucket name (auto-generates unique name)
 - `website_source_dir`: Path to website files directory (default: `./website`)
+- `enable_cloudfront`: Set to `true` after AWS verifies the account (default: `false`)
 
 ## Usage
 
@@ -83,28 +84,26 @@ S3WebHosting/
    terraform apply
    ```
 
-4. **Get CloudFront URL:**
+4. **Get the website URL:**
    ```bash
-   terraform output cloudfront_domain_name
+   terraform output website_url
    ```
 
 ## Outputs
 
-- `cloudfront_domain_name`: CloudFront distribution domain name
+- `website_url`: URL of the deployed website
+- `cloudfront_url`: CloudFront domain name when CloudFront is enabled
 - `s3_bucket_name`: Name of the created S3 bucket
 
 ## Security Features
 
-- S3 bucket is completely private (no public access)
-- All public ACLs are blocked
-- CloudFront uses Origin Access Control for secure S3 access
-- HTTPS is enforced (HTTP redirects to HTTPS)
-- Content is cached for performance optimization
+With the default settings, the S3 bucket is publicly readable and serves the site over HTTP.
+Set `enable_cloudfront = true` after account verification to restore private S3 access, CloudFront, HTTPS, and caching.
 
 ## Cost Optimization
 
 - Uses PriceClass_100 for CloudFront (lowest cost tier)
-- S3 bucket has no public access (reduces exposure)
+- S3 website hosting is intended only as a temporary option
 - CloudFront caching reduces S3 data transfer costs
 
 ## Cleanup
